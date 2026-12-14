@@ -1,0 +1,16 @@
+[Unit]
+Description=XEISAAS control panel
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/xeisaas
+Environment=PORT=8080
+Environment=XEOS_TERM_PATH=term/
+ExecStart=/usr/bin/python3 /opt/xeisaas/app.py
+Restart=always
+RestartSec=3
+User=root
+
+[Install]
+WantedBy=multi-user.target

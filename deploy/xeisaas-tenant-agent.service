@@ -1,0 +1,11 @@
+[Unit]
+Description=XEISAAS tenant agent (power / reinstall)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/xeisaas-tenant-agent/agent.py
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

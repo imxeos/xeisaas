@@ -1,0 +1,6 @@
+{
+  "secret": "generate-a-long-random-string",
+  "user": "admin",
+  "password_sha": "sha256-of-your-password",
+  "ai": ""
+}
