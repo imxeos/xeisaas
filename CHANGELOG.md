@@ -8,6 +8,8 @@ Initial public release.
 - Single-file Flask host panel with glassmorphism UI
 - Overview with animated CPU / RAM / disk gauges and live performance chart
   (1-minute samples persisted to `perf_hist.json`)
+- Hardware specs card: vCPU count (model in tooltip), total RAM, total storage
+  and live network speed (↓/↑ per second, computed from API byte counters)
 - Embedded ttyd terminal on a persistent `tmux` session, with drag-select
   auto-copy and `Ctrl+V` paste
 - Files browser/editor with drag & drop upload

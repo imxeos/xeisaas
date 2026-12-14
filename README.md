@@ -16,7 +16,7 @@ browser ──► nginx ──► app.py (waitress, 127.0.0.1:8080) ──► sy
 ### Host panel
 | Tab | What it does |
 | --- | --- |
-| **Overview** | Host hero (hostname, OS, uptime, vCPU, traffic) with animated CPU/RAM/Disk gauges, live performance chart (CPU + RAM history, 1-minute samples persisted to `perf_hist.json`), and an app status card |
+| **Overview** | Host hero (hostname, OS, uptime) with animated CPU/RAM/Disk gauges, hardware specs (vCPU, RAM, storage, live network speed) and a live performance chart (CPU + RAM history, 1-minute samples persisted to `perf_hist.json`) |
 | **Terminal** | Embedded ttyd terminal on a persistent `tmux` session. Drag-select auto-copies, `Ctrl+V` pastes, `Ctrl+C` copies when text is selected (SIGINT otherwise) |
 | **Files** | Browse, edit, upload (drag & drop), rename, download, delete, with modified times |
 | **Services** | systemd unit status, start / stop / restart, quick logs |

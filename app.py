@@ -255,6 +255,10 @@ main>.pad{padding:20px 24px 44px;max-width:1180px;margin:0 auto;width:100%}
 }
 
 /* cards */
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.sp span{display:block;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);margin-bottom:3px}
+.sp b{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+@media(max-width:820px){.specs{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
 .card{background:var(--sf);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh);transition:border-color var(--t)}
 .card:hover{border-color:#26344d}
@@ -373,6 +377,15 @@ font:12px/1.62 "Fira Code",monospace;color:#CBD5E1;max-height:420px;margin:0}
       <div class="card"><h3>__ICON_docker__Memory</h3><div class="big" id="mem">—</div><div class="bar"><i id="memb" style="width:0"></i></div><div class="sub" id="memt">—</div></div>
       <div class="card"><h3>__ICON_files__Disk usage</h3><div class="big" id="disk">—</div><div class="bar"><i id="diskb" style="width:0"></i></div><div class="sub" id="diskt">—</div></div>
       <div class="card"><h3>__ICON_terminal__Uptime</h3><div class="big" id="up">—</div><div class="sub" id="net">—</div></div>
+    </div>
+    <div class="card sect" style="margin-top:14px">
+      <h3>__ICON_overview__Hardware</h3>
+      <div class="specs">
+        <div class="sp"><span>CPU</span><b id="specCpu">—</b></div>
+        <div class="sp"><span>RAM</span><b id="specRam">—</b></div>
+        <div class="sp"><span>Storage</span><b id="specDisk">—</b></div>
+        <div class="sp"><span>Network</span><b id="specNet">—</b></div>
+      </div>
     </div>
     <div class="card sect">
       <h3>__ICON_services__Top processes</h3>
@@ -718,6 +731,12 @@ function renderThemes(){
 renderThemes();
 function termOpen(){ window.open($('termframe').dataset.src,'_blank','noopener'); }
 
+function fmtRate(v){
+  if(v >= 1048576) return (v / 1048576).toFixed(1) + ' MB/s';
+  if(v >= 1024) return (v / 1024).toFixed(0) + ' KB/s';
+  return Math.round(v) + ' B/s';
+}
+
 async function stats(){
   try{
     const s = await fetch('/api/stats').then(r=>r.json());
@@ -731,7 +750,25 @@ async function stats(){
     $('diskb').style.width = s.disk.percent+'%';
     $('diskt').textContent = fmt(s.disk.used)+' of '+fmt(s.disk.total);
     $('up').textContent = s.uptime;
-    $('net').textContent = 'Down '+s.net.recv+'  ·  Up '+s.net.sent;
+        $('net').textContent = 'Down '+s.net.recv+'  \u00b7  Up '+s.net.sent;
+    try{
+      if($('specCpu')){ $('specCpu').textContent = s.cores + ' vCPU'; if(s.cpu_model) $('specCpu').title = s.cpu_model; }
+      if($('specRam')) $('specRam').textContent = fmt(s.mem.total);
+      if($('specDisk')) $('specDisk').textContent = fmt(s.disk.total);
+      var nowT = Date.now();
+      if(window.__np && s.net && s.net.rx != null){
+        var dt = (nowT - window.__np.t) / 1000;
+        if(dt > 0.5){
+          var rx = Math.max(0, (s.net.rx - window.__np.rx) / dt);
+          var tx = Math.max(0, (s.net.tx - window.__np.tx) / dt);
+          if($('specNet')) $('specNet').textContent = '\u2193 ' + fmtRate(rx) + '  \u00b7  \u2191 ' + fmtRate(tx);
+          if($('specNet')) $('specNet').title = 'Total down ' + s.net.recv + ' \u00b7 up ' + s.net.sent;
+          window.__np = {t: nowT, rx: s.net.rx, tx: s.net.tx};
+        }
+      } else if(s.net && s.net.rx != null){
+        window.__np = {t: nowT, rx: s.net.rx, tx: s.net.tx};
+      }
+    }catch(e){}
     $('procs').innerHTML = s.procs.map(p=>`<tr><td class="num">${p.pid}</td><td>${p.name}</td><td class="num">${p.cpu.toFixed(1)}%</td><td class="num">${fmt(p.mem)}</td><td class="hint">${p.user}</td></tr>`).join('');
   }catch(e){}
 }
@@ -1120,6 +1157,25 @@ def api_ocm_count():
     _OCM_CACHE["n"] = n
     return jsonify({"projects": n})
 
+
+_CPU_MODEL = {"v": None}
+
+
+def _cpu_model():
+    if _CPU_MODEL["v"] is None:
+        v = ""
+        try:
+            with open("/proc/cpuinfo") as f:
+                for ln in f:
+                    if ln.startswith("model name"):
+                        v = ln.split(":", 1)[1].strip()
+                        break
+        except Exception:
+            pass
+        _CPU_MODEL["v"] = v
+    return _CPU_MODEL["v"]
+
+
 @app.route('/api/stats')
 @need_auth
 def api_stats():
@@ -1145,7 +1201,9 @@ def api_stats():
         'mem': {'percent': vm.percent, 'used': vm.used, 'total': vm.total},
         'disk': {'percent': du.percent, 'used': du.used, 'total': du.total},
         'uptime': f'{d}d {h}h {m}m',
-        'net': {'recv': f"{net.bytes_recv / 1e9:.1f} GB", 'sent': f"{net.bytes_sent / 1e9:.1f} GB"},
+        'net': {'recv': f"{net.bytes_recv / 1e9:.1f} GB", 'sent': f"{net.bytes_sent / 1e9:.1f} GB",
+                'rx': net.bytes_recv, 'tx': net.bytes_sent},
+        'cpu_model': _cpu_model(),
         'procs': procs[:8],
     })
 
