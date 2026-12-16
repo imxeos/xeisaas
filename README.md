@@ -1,8 +1,21 @@
 # XEISAAS
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-3b82f6.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org)
+[![Flask](https://img.shields.io/badge/Flask-waitress-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com)
+[![Platform](https://img.shields.io/badge/platform-Ubuntu%2022.04%20%7C%2024.04-E95420?logo=ubuntu&logoColor=white)](#requirements)
+
 **Self-hosted SaaS control plane for VPS fleets** — a single-file Flask panel that manages the host and its LXD tenants from one glassmorphism web console.
 
 No Kubernetes, no orchestrator, no external database. One Python file, nginx, ttyd and LXD.
+
+![XEISAAS — host panel](assets/banner.png)
+
+## Screenshots
+
+**Host panel — live telemetry, performance history and hardware specs**
+
+![Host panel overview](assets/screenshot.png)
 
 ```
 browser ──► nginx ──► app.py (waitress, 127.0.0.1:8080) ──► systemd / docker / mariadb / lxc
